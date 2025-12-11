@@ -1,7 +1,8 @@
 import { Suspense } from 'react'
 import { Route, Routes } from 'react-router'
-import { AuthProvider, ProtectedRoute } from './auth-provider'
 import { PageLoader } from 'shared/ui'
+import { AppLayout } from './app-layout'
+import { AuthProvider, ProtectedRoute } from './auth-provider'
 import { ROUTE_CONFIG } from './route-config'
 
 const App = () => {
@@ -18,7 +19,7 @@ const App = () => {
               <Component />
             )
 
-            return <Route key={path} path={path} element={element} />
+            return <Route key={path} path={path} element={<AppLayout>{element}</AppLayout>} />
           })}
         </Routes>
       </Suspense>
