@@ -9,19 +9,23 @@ const RoundsPage = lazy(() => import('pages/rounds-page'))
 export type RouteConfig = {
   path: string
   Component: ComponentType
+  isProtected?: boolean
 }
 
 export const ROUTE_CONFIG: RouteConfig[] = [
   {
     path: ROUTE_PATHS.LOGIN,
-    Component: LoginPage
+    Component: LoginPage,
+    isProtected: false
   },
   {
     path: ROUTE_PATHS.ROUNDS,
-    Component: RoundsPage
+    Component: RoundsPage,
+    isProtected: true
   },
   {
     path: ROUTE_PATHS.ROUND_DETAIL(':id'),
-    Component: RoundPage
+    Component: RoundPage,
+    isProtected: true
   }
 ]
