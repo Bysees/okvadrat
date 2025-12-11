@@ -1,0 +1,20 @@
+# Правила Cursor для проекта
+
+## Стиль кода React
+
+### Компоненты
+- Всегда создавай React компоненты используя arrow function синтаксис
+- НЕ используй function declarations для компонентов
+- Пример правильного формата:
+  ```typescript
+  const ComponentName = () => {
+    return <div>Content</div>
+  }
+  ```
+- Пример неправильного формата (НЕ использовать):
+  ```typescript
+  function ComponentName() {
+    return <div>Content</div>
+  }
+  ```
+
