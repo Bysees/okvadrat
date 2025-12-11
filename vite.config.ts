@@ -8,7 +8,9 @@ export default defineConfig({
   resolve: {
     alias: {
       shared: path.resolve(__dirname, './src/shared'),
-      pages: path.resolve(__dirname, './src/pages')
+      pages: path.resolve(__dirname, './src/pages'),
+      entities: path.resolve(__dirname, './src/entities'),
+      features: path.resolve(__dirname, './src/features'),
     }
   }
 })
