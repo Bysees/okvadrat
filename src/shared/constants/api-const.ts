@@ -1,11 +1,5 @@
-/**
- * Базовый URL API сервера
- */
 export const API_BASE_URL = 'http://v2991160.hosted-by-vdsina.ru'
 
-/**
- * Пути API endpoints
- */
 export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: '/api/v1/auth/login',
