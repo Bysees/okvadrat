@@ -8,6 +8,7 @@ export const API_ENDPOINTS = {
   },
   ROUNDS: {
     LIST: '/api/v1/rounds',
+    CREATE: '/api/v1/rounds',
     DETAIL: (id: string) => `/api/v1/rounds/${id}`,
     TAP: (id: string) => `/api/v1/rounds/${id}/tap`,
   },

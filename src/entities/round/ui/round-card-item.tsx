@@ -70,9 +70,7 @@ export const RoundCardItem: FC<RoundCardProps> = ({ round }) => {
           <Typography variant='body2' sx={{ mb: 0.5 }}>
             Start: {formatDateTime(round.startTime)}
           </Typography>
-          <Typography variant='body2'>
-            End: {formatDateTime(round.endTime)}
-          </Typography>
+          <Typography variant='body2'>End: {formatDateTime(round.endTime)}</Typography>
         </Box>
 
         <Box
@@ -82,12 +80,9 @@ export const RoundCardItem: FC<RoundCardProps> = ({ round }) => {
             pt: 2,
             mt: 2
           }}>
-          <Typography variant='body2'>
-            Статус: {status}
-          </Typography>
+          <Typography variant='body2'>Статус: {status}</Typography>
         </Box>
       </CardContent>
     </Card>
   )
 }
-

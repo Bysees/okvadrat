@@ -1,9 +1,14 @@
 import { API_ENDPOINTS } from '../constants/api-const'
-import type { GetRoundsParams, RoundDetails, RoundsResponse, TapResponse } from '../types'
+import type { GetRoundsParams, Round, RoundDetails, RoundsResponse, TapResponse } from '../types'
 import { http } from './http'
 
 export const getRounds = async (params?: GetRoundsParams): Promise<RoundsResponse> => {
   const response = await http.get<RoundsResponse>(API_ENDPOINTS.ROUNDS.LIST, { params })
+  return response.data
+}
+
+export const createRound = async (): Promise<Round> => {
+  const response = await http.post<Round>(API_ENDPOINTS.ROUNDS.CREATE)
   return response.data
 }
 

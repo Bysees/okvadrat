@@ -28,11 +28,7 @@ const AppRoutes = () => {
 const AppContent = () => {
   const { isLoading } = useAuth()
 
-  if (isLoading) {
-    return <PageLoader />
-  }
-
-  return <AppRoutes />
+  return isLoading ? <PageLoader /> : <AppRoutes />
 }
 
 const App = () => {

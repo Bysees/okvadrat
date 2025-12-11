@@ -6,6 +6,7 @@ import { useAuth } from '../app/auth-provider'
 
 type LoginPageProps = {}
 
+// TODO: Если пользователь уже авторизован, то перенаправляем на страницу rounds
 const LoginPage: FC<LoginPageProps> = () => {
   const { login } = useAuth()
   const [username, setUsername] = useState('')
@@ -18,6 +19,7 @@ const LoginPage: FC<LoginPageProps> = () => {
     setError(null)
     setIsLoading(true)
 
+    // TODO: Добавить checkMe на проверку актуальности токена
     try {
       await login({ username, password })
     } catch (err: unknown) {
