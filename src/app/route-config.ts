@@ -1,10 +1,10 @@
 import type { ComponentType } from 'react'
 import { lazy } from 'react'
-import { ROUTE_PATHS } from '../shared/constants'
+import { ROUTE_PATHS } from 'shared/constants'
 
-const LoginPage = lazy(() => import('../pages/login-page'))
-const RoundPage = lazy(() => import('../pages/round-page'))
-const RoundsPage = lazy(() => import('../pages/rounds-page'))
+const LoginPage = lazy(() => import('pages/login-page'))
+const RoundPage = lazy(() => import('pages/round-page'))
+const RoundsPage = lazy(() => import('pages/rounds-page'))
 
 export type RouteConfig = {
   path: string

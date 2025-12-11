@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { Route, Routes } from 'react-router'
-import { PageLoader } from '../shared/ui'
+import { PageLoader } from 'shared/ui'
 import { ROUTE_CONFIG } from './route-config'
 
 const App = () => {
