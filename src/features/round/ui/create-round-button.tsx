@@ -1,14 +1,13 @@
 import { Button } from '@mui/material'
-import { roundsStore } from 'entities/round'
 import { observer } from 'mobx-react-lite'
 import { useNavigate } from 'react-router'
 import { ROUTE_PATHS } from 'shared/constants'
+import { createRoundStore } from '../model/create-round-store'
 
-// TODO: Возможно сделать отдельный store для кнопки создания раунда
 export const CreateRoundButton = observer(() => {
   const navigate = useNavigate()
 
-  const { isCreating, createRound } = roundsStore
+  const { isCreating, createRound } = createRoundStore
 
   const handleCreateRound = async () => {
     const roundId = await createRound()

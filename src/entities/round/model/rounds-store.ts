@@ -1,5 +1,5 @@
 import { makeAutoObservable, reaction, runInAction } from 'mobx'
-import { createRound, getRounds } from 'shared/api'
+import { getRounds } from 'shared/api'
 import type { GetRoundsParams, Pagination, Round, RoundStatus, RoundsResponse } from 'shared/types'
 
 export class RoundsStore {
@@ -93,27 +93,6 @@ export class RoundsStore {
     this.selectedStatus = status
     this.reset()
     await this.fetchRounds()
-  }
-
-  createRound = async (): Promise<Round['id'] | null> => {
-    this.isCreating = true
-    this.error = null
-
-    try {
-      const round: Round = await createRound()
-
-      runInAction(() => {
-        this.isCreating = false
-      })
-
-      return round.id
-    } catch (error) {
-      runInAction(() => {
-        this.error = error instanceof Error ? error.message : 'Ошибка при создании round'
-        this.isCreating = false
-      })
-      return null
-    }
   }
 
   stopRefetchTimer = () => {
