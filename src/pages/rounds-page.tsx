@@ -6,10 +6,14 @@ import { type FC, useEffect } from 'react'
 import { PageLoader } from 'shared/ui'
 
 const RoundsPage: FC = observer(() => {
-  const { rounds, isLoading, error, fetchRounds } = roundsStore
+  const { rounds, isLoading, error, fetchRounds, dispose } = roundsStore
 
   useEffect(() => {
     fetchRounds()
+
+    return () => {
+      dispose()
+    }
   }, [])
 
   if (rounds.length === 0 && isLoading) {

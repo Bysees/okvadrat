@@ -1,4 +1,4 @@
-import { makeAutoObservable, runInAction } from 'mobx'
+import { makeAutoObservable, reaction, runInAction } from 'mobx'
 import { createRound, getRounds } from 'shared/api'
 import type { GetRoundsParams, Pagination, Round, RoundsResponse } from 'shared/types'
 
@@ -8,9 +8,45 @@ export class RoundsStore {
   error: string | null = null
   pagination: Pagination | null = null
   isCreating = false
+  timerInterval: ReturnType<typeof setInterval> | null = null
+
+  get nearestFeatureTime(): number {
+    const now = new Date().getTime()
+
+    return this.rounds.reduce((min, round) => {
+      const startTime = new Date(round.startTime).getTime()
+      const endTime = new Date(round.endTime).getTime()
+
+      let featureTime = Infinity
+
+      if (startTime > now) {
+        featureTime = startTime
+      } else if (endTime > now) {
+        featureTime = endTime
+      }
+
+      return Math.min(min, featureTime)
+    }, Infinity)
+  }
 
   constructor() {
     makeAutoObservable(this)
+
+    reaction(
+      () => this.nearestFeatureTime,
+      () => {
+        const now = new Date().getTime()
+
+        if (this.nearestFeatureTime !== Infinity) {
+          const refetchTime = this.nearestFeatureTime - now
+
+          this.timerInterval = setTimeout(() => {
+            this.fetchRounds()
+            this.timerInterval = null
+          }, refetchTime)
+        }
+      }
+    )
   }
 
   fetchRounds = async (params?: GetRoundsParams) => {
@@ -50,6 +86,13 @@ export class RoundsStore {
         this.isCreating = false
       })
       return null
+    }
+  }
+
+  dispose = () => {
+    if (this.timerInterval) {
+      clearTimeout(this.timerInterval)
+      this.timerInterval = null
     }
   }
 }
