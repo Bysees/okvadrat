@@ -1,6 +1,6 @@
 import { makeAutoObservable, reaction, runInAction } from 'mobx'
 import { createRound, getRounds } from 'shared/api'
-import type { GetRoundsParams, Pagination, Round, RoundsResponse } from 'shared/types'
+import type { GetRoundsParams, Pagination, Round, RoundStatus, RoundsResponse } from 'shared/types'
 
 export class RoundsStore {
   rounds: Round[] = []
@@ -9,6 +9,7 @@ export class RoundsStore {
   pagination: Pagination | null = null
   isCreating = false
   timerInterval: ReturnType<typeof setInterval> | null = null
+  selectedStatus: RoundStatus | null = null
 
   get nearestFeatureTime(): number {
     const now = new Date().getTime()
@@ -43,7 +44,7 @@ export class RoundsStore {
           this.timerInterval = setTimeout(() => {
             this.fetchRounds({ limit: this.rounds.length })
             this.timerInterval = null
-          }, refetchTime)
+          }, refetchTime + 300)
         }
       }
     )
@@ -54,7 +55,13 @@ export class RoundsStore {
     this.error = null
 
     try {
-      const response: RoundsResponse = await getRounds(params)
+      const requestParams: GetRoundsParams = {
+        ...params,
+        ...(this.selectedStatus && { status: this.selectedStatus })
+      }
+
+      const response: RoundsResponse = await getRounds(requestParams)
+
       runInAction(() => {
         if (append) {
           this.rounds = [...this.rounds, ...response.data]
@@ -74,8 +81,18 @@ export class RoundsStore {
 
   loadNextPage = async () => {
     if (this.pagination?.nextCursor && !this.isLoading) {
-      await this.fetchRounds({ cursor: this.pagination.nextCursor }, true)
+      const requestParams: GetRoundsParams = {
+        cursor: this.pagination.nextCursor,
+        ...(this.selectedStatus && { status: this.selectedStatus })
+      }
+      await this.fetchRounds(requestParams, true)
     }
+  }
+
+  setStatusFilter = async (status: RoundStatus | null) => {
+    this.selectedStatus = status
+    this.reset()
+    await this.fetchRounds()
   }
 
   createRound = async (): Promise<Round['id'] | null> => {
@@ -99,11 +116,15 @@ export class RoundsStore {
     }
   }
 
-  dispose = () => {
+  stopRefetchTimer = () => {
     if (this.timerInterval) {
       clearTimeout(this.timerInterval)
       this.timerInterval = null
     }
+  }
+
+  reset = () => {
+    this.stopRefetchTimer()
     this.rounds = []
     this.pagination = null
     this.error = null

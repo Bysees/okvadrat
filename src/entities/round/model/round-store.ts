@@ -118,7 +118,7 @@ export class RoundStore {
     }
   }
 
-  dispose = () => {
+  reset = () => {
     this.stopUpdateTimer()
     this.roundStatus = null
   }

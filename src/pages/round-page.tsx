@@ -12,7 +12,7 @@ const RoundPage: FC = observer(() => {
 
   const {
     fetchRoundDetails,
-    dispose,
+    reset,
     isDetailsLoading,
     detailsError,
     roundDetails,
@@ -31,7 +31,7 @@ const RoundPage: FC = observer(() => {
     fetchRoundDetails(id)
 
     return () => {
-      dispose()
+      reset()
     }
   }, [id])
 
