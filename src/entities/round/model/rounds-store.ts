@@ -41,7 +41,7 @@ export class RoundsStore {
           const refetchTime = this.nearestFeatureTime - now
 
           this.timerInterval = setTimeout(() => {
-            this.fetchRounds()
+            this.fetchRounds({ limit: this.rounds.length })
             this.timerInterval = null
           }, refetchTime)
         }
@@ -49,14 +49,18 @@ export class RoundsStore {
     )
   }
 
-  fetchRounds = async (params?: GetRoundsParams) => {
+  fetchRounds = async (params?: GetRoundsParams, append = false) => {
     this.isLoading = true
     this.error = null
 
     try {
       const response: RoundsResponse = await getRounds(params)
       runInAction(() => {
-        this.rounds = response.data
+        if (append) {
+          this.rounds = [...this.rounds, ...response.data]
+        } else {
+          this.rounds = response.data
+        }
         this.pagination = response.pagination
         this.isLoading = false
       })
@@ -65,6 +69,12 @@ export class RoundsStore {
         this.error = error instanceof Error ? error.message : 'Ошибка при загрузке rounds'
         this.isLoading = false
       })
+    }
+  }
+
+  loadNextPage = async () => {
+    if (this.pagination?.nextCursor && !this.isLoading) {
+      await this.fetchRounds({ cursor: this.pagination.nextCursor }, true)
     }
   }
 
@@ -94,6 +104,9 @@ export class RoundsStore {
       clearTimeout(this.timerInterval)
       this.timerInterval = null
     }
+    this.rounds = []
+    this.pagination = null
+    this.error = null
   }
 }
 

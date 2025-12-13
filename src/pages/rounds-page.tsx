@@ -1,4 +1,4 @@
-import { Box, Typography } from '@mui/material'
+import { Box, Button, Typography } from '@mui/material'
 import { RoundCardItem, roundsStore } from 'entities/round'
 import { CreateRoundButton } from 'features/round'
 import { observer } from 'mobx-react-lite'
@@ -9,7 +9,7 @@ import { useAuth } from '../app/auth-provider'
 
 const RoundsPage: FC = observer(() => {
   const { user } = useAuth()
-  const { rounds, isLoading, error, fetchRounds, dispose } = roundsStore
+  const { rounds, isLoading, error, fetchRounds, dispose, pagination, loadNextPage } = roundsStore
 
   useEffect(() => {
     fetchRounds()
@@ -41,7 +41,21 @@ const RoundsPage: FC = observer(() => {
       {rounds.length === 0 ? (
         <Typography>Нет доступных rounds</Typography>
       ) : (
-        rounds.map((round) => <RoundCardItem key={round.id} round={round} />)
+        <>
+          {rounds.map((round) => (
+            <Box key={round.id} sx={{ mb: 2 }}>
+              <RoundCardItem round={round} />
+            </Box>
+          ))}
+          {/* //* Тут конечно можно сделать инфинити скролл с виртуализацией, но это надо повозиться  */}
+          {pagination?.hasMore && (
+            <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center' }}>
+              <Button variant='contained' onClick={loadNextPage} disabled={isLoading}>
+                {isLoading ? 'Загрузка...' : 'Загрузить еще'}
+              </Button>
+            </Box>
+          )}
+        </>
       )}
     </Box>
   )
