@@ -1,4 +1,6 @@
-export type RoundStatus = 'active' | 'cooldown' | 'finished'
+import { ROUND_STATUS } from '../constants'
+
+export type RoundStatus = (typeof ROUND_STATUS)[keyof typeof ROUND_STATUS]
 
 export type Round = {
   id: string

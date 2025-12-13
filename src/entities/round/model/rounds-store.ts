@@ -38,7 +38,6 @@ export class RoundsStore {
 
     try {
       const round: Round = await createRound()
-      await new Promise((resolve) => setTimeout(resolve, 2000))
 
       runInAction(() => {
         this.isCreating = false

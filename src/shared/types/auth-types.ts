@@ -1,8 +1,10 @@
-import { USER_ROLE } from '../constants/roles-const'
+import { USER_ROLE } from '../constants'
+
+export type UserRole = (typeof USER_ROLE)[keyof typeof USER_ROLE]
 
 export type User = {
   username: string
-  role: USER_ROLE
+  role: UserRole
 }
 
 export type LoginRequest = {
@@ -12,11 +14,10 @@ export type LoginRequest = {
 
 export type LoginResponse = {
   username: string
-  role: USER_ROLE
+  role: UserRole
   token: string
 }
 
 export type LogoutResponse = {
   success: boolean
 }
-

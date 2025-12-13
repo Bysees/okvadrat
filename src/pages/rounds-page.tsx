@@ -6,18 +6,20 @@ import { type FC, useEffect } from 'react'
 import { PageLoader } from 'shared/ui'
 
 const RoundsPage: FC = observer(() => {
+  const { rounds, isLoading, error, fetchRounds } = roundsStore
+
   useEffect(() => {
-    roundsStore.fetchRounds()
+    fetchRounds()
   }, [])
 
-  if (roundsStore.isLoading) {
+  if (rounds.length === 0 && isLoading) {
     return <PageLoader />
   }
 
-  if (roundsStore.error) {
+  if (error) {
     return (
       <Box sx={{ p: 3 }}>
-        <Typography color='error'>Ошибка: {roundsStore.error}</Typography>
+        <Typography color='error'>Ошибка: {error}</Typography>
       </Box>
     )
   }
@@ -25,14 +27,13 @@ const RoundsPage: FC = observer(() => {
   return (
     <Box sx={{ p: 3 }}>
       <Box sx={{ mb: 3 }}>
-
         {/* TODO: Добавить RoleGuard обёртку над кнопкой */}
         <CreateRoundButton />
       </Box>
-      {roundsStore.rounds.length === 0 ? (
+      {rounds.length === 0 ? (
         <Typography>Нет доступных rounds</Typography>
       ) : (
-        roundsStore.rounds.map((round) => <RoundCardItem key={round.id} round={round} />)
+        rounds.map((round) => <RoundCardItem key={round.id} round={round} />)
       )}
     </Box>
   )
