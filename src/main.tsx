@@ -1,10 +1,15 @@
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router'
+import { CssBaseline } from '@mui/material'
 import App from './app/app.tsx'
 import './assets/fonts.scss'
-import { BrowserRouter } from 'react-router'
+import './assets/global-styles.scss'
+import 'entities/auth'
 
 createRoot(document.getElementById('root')!).render(
   <BrowserRouter>
-    <App />
+    <CssBaseline>
+      <App />
+    </CssBaseline>
   </BrowserRouter>
 )

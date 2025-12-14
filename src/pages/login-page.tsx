@@ -2,21 +2,20 @@ import { Box, Button, TextField, Typography } from '@mui/material'
 import { authStore } from 'entities/auth'
 import { observer } from 'mobx-react-lite'
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Navigate } from 'react-router'
 import { ROUTE_PATHS } from 'shared/constants'
 
 const LoginPage = observer(() => {
-  const navigate = useNavigate()
+  const { login, user, loginError, isLoginLoading } = authStore
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    await authStore.login({ username, password })
-    navigate(ROUTE_PATHS.ROUNDS)
+    login({ username, password })
   }
 
-  if (authStore.user) {
+  if (user && !loginError) {
     return <Navigate to={ROUTE_PATHS.ROUNDS} replace />
   }
 
@@ -26,7 +25,7 @@ const LoginPage = observer(() => {
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        minHeight: 'calc(100vh - 200px)',
+        minHeight: '100vh',
         width: '100%'
       }}>
       <Box
@@ -41,7 +40,8 @@ const LoginPage = observer(() => {
           maxWidth: 400,
           display: 'flex',
           flexDirection: 'column',
-          gap: 3
+          gap: 3,
+          height: 330
         }}>
         <TextField
           label='Имя пользователя'
@@ -49,7 +49,7 @@ const LoginPage = observer(() => {
           onChange={(e) => setUsername(e.target.value)}
           required
           fullWidth
-          disabled={authStore.isLoginLoading}
+          disabled={isLoginLoading}
         />
 
         <TextField
@@ -59,30 +59,23 @@ const LoginPage = observer(() => {
           onChange={(e) => setPassword(e.target.value)}
           required
           fullWidth
-          disabled={authStore.isLoginLoading}
+          disabled={isLoginLoading}
         />
 
         <Button
           type='submit'
           variant='contained'
           fullWidth
-          disabled={authStore.isLoginLoading}
+          disabled={isLoginLoading}
           sx={{ mt: 2 }}>
           Войти
         </Button>
 
-        <Box
-          sx={{
-            minHeight: '24px',
-            display: 'flex',
-            alignItems: 'start'
-          }}>
-          {authStore.loginError && (
-            <Typography color='error' variant='body2'>
-              {authStore.loginError}
-            </Typography>
-          )}
-        </Box>
+        {loginError && (
+          <Typography color='error' variant='body2'>
+            {loginError}
+          </Typography>
+        )}
       </Box>
     </Box>
   )

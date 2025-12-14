@@ -8,11 +8,13 @@ import { AppLayout } from './app-layout'
 import { ROUTE_CONFIG } from './routing/route-config'
 
 const App = observer(() => {
+  const { checkAuth, isCheckAuthLoading } = authStore
+
   useEffect(() => {
-    authStore.checkAuth()
+    checkAuth()
   }, [])
 
-  if (authStore.isCheckAuthLoading) {
+  if (isCheckAuthLoading) {
     return <PageLoader />
   }
 

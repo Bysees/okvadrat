@@ -35,28 +35,24 @@ const RoundDetailsPage = observer(() => {
     }
   }, [id])
 
-  if (detailsError) {
-    return (
-      <Box sx={{ p: 3 }}>
-        <Typography color='error'>{detailsError}</Typography>
-      </Box>
-    )
-  }
-
-  if (!roundDetails) {
-    return (
-      <Box sx={{ p: 3 }}>
-        <Typography>Раунд не найден</Typography>
-      </Box>
-    )
-  }
-
   return (
     <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       <GoosePicture
         isActive={roundStatus === ROUND_STATUS.ACTIVE}
         handleGooseClick={handleGooseClick}
       />
+
+      {!isDetailsLoading && !roundDetails && (
+        <Box sx={{ p: 3, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <Typography>Нет данных о раунде</Typography>
+        </Box>
+      )}
+
+      {!isDetailsLoading && detailsError && (
+        <Box sx={{ p: 3, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <Typography color='error'>{detailsError}</Typography>
+        </Box>
+      )}
 
       {isDetailsLoading ? (
         <CircularProgress />
@@ -66,11 +62,11 @@ const RoundDetailsPage = observer(() => {
             <RoundCooldown timeRemaining={formatTime(timeRemaining)} />
           )}
 
-          {roundStatus === ROUND_STATUS.ACTIVE && (
+          {roundStatus === ROUND_STATUS.ACTIVE && roundDetails && (
             <RoundActive timeRemaining={formatTime(timeRemaining)} roundDetails={roundDetails} />
           )}
 
-          {roundStatus === ROUND_STATUS.FINISHED && (
+          {roundStatus === ROUND_STATUS.FINISHED && roundDetails && (
             <RoundFinished totalScore={totalScore} winner={winner} roundDetails={roundDetails} />
           )}
         </>

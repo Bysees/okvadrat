@@ -7,12 +7,13 @@ import { GoosePicture } from 'shared/ui'
 
 export const AppHeader = observer(() => {
   const { user } = useUser()
+  const { logout } = authStore
   const navigate = useNavigate()
   const location = useLocation()
   const isHomePage = location.pathname === ROUTE_PATHS.ROUNDS
 
   const handleLogout = async () => {
-    authStore.logout()
+    await logout()
   }
 
   const handleLogoClick = () => {
@@ -22,14 +23,14 @@ export const AppHeader = observer(() => {
   }
 
   return (
-    <AppBar sx={{ height: 70 }} position='static'>
+    <AppBar sx={{ height: 70, justifyContent: 'center' }} position='static'>
       <Toolbar>
         <Box sx={{ flexGrow: 1 }}>
           {isHomePage ? (
-            <GoosePicture isActive handleGooseClick={handleLogoClick} height={70} width={70} />
+            <GoosePicture isActive handleGooseClick={handleLogoClick} width={70} />
           ) : (
             <Typography
-              variant='h6'
+              variant='button'
               component='div'
               sx={{ cursor: 'pointer' }}
               onClick={handleLogoClick}>
