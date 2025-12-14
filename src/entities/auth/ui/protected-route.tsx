@@ -5,7 +5,9 @@ import { authStore } from '../model/auth-store'
 import { observer } from 'mobx-react-lite'
 
 export const ProtectedRoute: FC<PropsWithChildren> = observer(({ children }) => {
-  if (!authStore.isAuthenticated) {
+  const { isAuthenticated } = authStore
+
+  if (!isAuthenticated) {
     return <Navigate to={ROUTE_PATHS.LOGIN} replace />
   }
 

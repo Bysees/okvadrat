@@ -8,7 +8,7 @@ import { getTimeRemaining } from '../lib/get-time-remaining'
 
 export class RoundDetailsStore {
   roundDetails: RoundDetails | null = null
-  isDetailsLoading = false
+  isDetailsLoading = true
   detailsError: string | null = null
   tapError: string | null = null
   timeRemaining: number = 0

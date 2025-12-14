@@ -12,11 +12,13 @@ type UserContextType = {
 const UserContext = createContext<UserContextType | null>(null)
 
 export const UserProvider: FC<PropsWithChildren> = observer(({ children }) => {
-  if (!authStore.isAuthenticated || !authStore.user) {
+  const { isAuthenticated, user } = authStore
+
+  if (!isAuthenticated || !user) {
     return <Navigate to={ROUTE_PATHS.LOGIN} replace />
   }
 
-  return <UserContext.Provider value={{ user: authStore.user }}>{children}</UserContext.Provider>
+  return <UserContext.Provider value={{ user }}>{children}</UserContext.Provider>
 })
 
 export const useUser = () => {

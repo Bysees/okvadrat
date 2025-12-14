@@ -19,7 +19,7 @@ export const CreateRoundButton = observer(() => {
 
   return (
     <Button variant='contained' onClick={handleCreateRound} disabled={isCreating}>
-      {isCreating ? 'Создание...' : 'Создать раунд'}
+      Создать раунд
     </Button>
   )
 })

@@ -5,10 +5,9 @@ import type { GetRoundsParams, Pagination, Round, RoundStatus, RoundsResponse } 
 
 export class RoundListStore {
   rounds: Round[] = []
-  isLoading = false
+  isLoading = true
   error: string | null = null
   pagination: Pagination | null = null
-  isCreating = false
   timerInterval: ReturnType<typeof setInterval> | null = null
   selectedStatus: RoundStatus | null = null
 
@@ -76,7 +75,9 @@ export class RoundListStore {
       })
     } catch (error) {
       runInAction(() => {
-        this.error = isAxiosError(error) ? error.response?.data.message : 'Ошибка получения списка раундов'
+        this.error = isAxiosError(error)
+          ? error.response?.data.message
+          : 'Ошибка получения списка раундов'
         this.isLoading = false
       })
     }
