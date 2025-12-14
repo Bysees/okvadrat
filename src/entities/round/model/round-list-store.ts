@@ -1,8 +1,9 @@
+import { isAxiosError } from 'axios'
 import { makeAutoObservable, reaction, runInAction } from 'mobx'
 import { getRounds } from 'shared/api'
 import type { GetRoundsParams, Pagination, Round, RoundStatus, RoundsResponse } from 'shared/types'
 
-export class RoundsStore {
+export class RoundListStore {
   rounds: Round[] = []
   isLoading = false
   error: string | null = null
@@ -33,6 +34,7 @@ export class RoundsStore {
   constructor() {
     makeAutoObservable(this)
 
+    //* Инвалидация, если есть ближайшее событие, то запускаем таймер и обновляем список
     reaction(
       () => this.nearestFeatureTime,
       () => {
@@ -40,11 +42,12 @@ export class RoundsStore {
 
         if (this.nearestFeatureTime !== Infinity) {
           const refetchTime = this.nearestFeatureTime - now
+          const delay = 300
 
           this.timerInterval = setTimeout(() => {
             this.fetchRounds({ limit: this.rounds.length })
             this.timerInterval = null
-          }, refetchTime + 300)
+          }, refetchTime + delay)
         }
       }
     )
@@ -73,7 +76,7 @@ export class RoundsStore {
       })
     } catch (error) {
       runInAction(() => {
-        this.error = error instanceof Error ? error.message : 'Ошибка при загрузке rounds'
+        this.error = isAxiosError(error) ? error.response?.data.message : 'Ошибка получения списка раундов'
         this.isLoading = false
       })
     }
@@ -110,4 +113,4 @@ export class RoundsStore {
   }
 }
 
-export const roundsStore = new RoundsStore()
+export const roundListStore = new RoundListStore()

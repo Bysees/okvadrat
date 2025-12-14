@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios'
 import { makeAutoObservable, reaction, runInAction } from 'mobx'
 import { getRoundDetails, tap } from 'shared/api'
 import { ROUND_STATUS } from 'shared/constants'
@@ -5,7 +6,7 @@ import type { RoundDetails, RoundStatus, TapResponse, TopStat } from 'shared/typ
 import { getRoundStatus } from '../lib/get-round-status'
 import { getTimeRemaining } from '../lib/get-time-remaining'
 
-export class RoundStore {
+export class RoundDetailsStore {
   roundDetails: RoundDetails | null = null
   isDetailsLoading = false
   detailsError: string | null = null
@@ -62,11 +63,15 @@ export class RoundStore {
       })
     } catch (error) {
       runInAction(() => {
-        this.detailsError = error instanceof Error ? error.message : 'Ошибка при загрузке round'
+        this.detailsError = isAxiosError(error)
+          ? error.response?.data.message
+          : 'Ошибка получения деталей раунда'
+      })
+    } finally {
+      runInAction(() => {
+        this.isDetailsLoading = false
       })
     }
-
-    this.isDetailsLoading = false
   }
 
   tap = async (id: string) => {
@@ -76,7 +81,6 @@ export class RoundStore {
 
     try {
       const response: TapResponse = await tap(id)
-      this.tapError = null
       runInAction(() => {
         if (this.roundDetails) {
           this.roundDetails.myStats = {
@@ -87,7 +91,9 @@ export class RoundStore {
       })
     } catch (error) {
       runInAction(() => {
-        this.tapError = error instanceof Error ? error.message : 'Ошибка при тапе'
+        this.tapError = isAxiosError(error)
+          ? error.response?.data.message
+          : 'Ошибка при увеличении счета'
       })
     }
   }
@@ -124,4 +130,4 @@ export class RoundStore {
   }
 }
 
-export const roundStore = new RoundStore()
+export const roundDetailsStore = new RoundDetailsStore()

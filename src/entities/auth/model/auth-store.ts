@@ -7,13 +7,10 @@ class AuthStore {
   user: User | null = null
   isLoginLoading = false
   loginError: string | null = null
-
-  isCheckAuthLoading = false
+  
+  isCheckAuthLoading = true
   authError: string | null = null
-
-  get isAuthenticated() {
-    return !!this.user
-  }
+  isAuthenticated = false
 
   constructor() {
     makeAutoObservable(this)
@@ -38,11 +35,11 @@ class AuthStore {
   }
 
   async checkAuth() {
-    this.isCheckAuthLoading = true
     try {
       const user = await checkAuth()
       runInAction(() => {
         this.user = user
+        this.isAuthenticated = true
       })
     } catch (error) {
       runInAction(() => {

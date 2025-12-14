@@ -4,9 +4,16 @@ import type { FC } from 'react'
 type GoosePictureProps = {
   isActive: boolean
   handleGooseClick: () => void
+  width?: number
+  height?: number
 }
 
-export const GoosePicture: FC<GoosePictureProps> = ({ isActive, handleGooseClick }) => {
+export const GoosePicture: FC<GoosePictureProps> = ({
+  isActive,
+  handleGooseClick,
+  width,
+  height
+}) => {
   return (
     <Box
       sx={{
@@ -16,8 +23,8 @@ export const GoosePicture: FC<GoosePictureProps> = ({ isActive, handleGooseClick
         cursor: isActive ? 'pointer' : 'default',
         opacity: isActive ? 1 : 0.5,
         transition: 'transform 0.1s ease-in-out',
-        width: 300,
-        height: 300,
+        width: width ?? 300,
+        height: height ?? 300,
         '&:hover': isActive
           ? {
               transform: 'scale(1.05)'
@@ -35,7 +42,7 @@ export const GoosePicture: FC<GoosePictureProps> = ({ isActive, handleGooseClick
         draggable={false}
         onClick={handleGooseClick}
         style={{
-          maxWidth: 300,
+          maxWidth: width ?? 300,
           width: '100%',
           height: '100%',
           objectFit: 'contain',

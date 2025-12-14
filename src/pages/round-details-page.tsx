@@ -1,5 +1,5 @@
 import { Box, CircularProgress, Typography } from '@mui/material'
-import { RoundActive, RoundCooldown, RoundFinished, roundStore } from 'entities/round'
+import { RoundActive, RoundCooldown, RoundFinished, roundDetailsStore } from 'entities/round'
 import { observer } from 'mobx-react-lite'
 import { useEffect } from 'react'
 import { useParams } from 'react-router'
@@ -7,7 +7,7 @@ import { ROUND_STATUS } from 'shared/constants'
 import { formatTime } from 'shared/lib'
 import { GoosePicture } from 'shared/ui'
 
-const RoundPage = observer(() => {
+const RoundDetailsPage = observer(() => {
   const { id = '' } = useParams<{ id: string }>()
 
   const {
@@ -21,7 +21,7 @@ const RoundPage = observer(() => {
     tap,
     totalScore,
     winner
-  } = roundStore
+  } = roundDetailsStore
 
   const handleGooseClick = () => {
     tap(id)
@@ -79,4 +79,4 @@ const RoundPage = observer(() => {
   )
 })
 
-export default RoundPage
+export default RoundDetailsPage

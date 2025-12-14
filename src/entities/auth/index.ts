@@ -1,5 +1,5 @@
 export * from './model/auth-store'
-export * from './model/user-context'
+export * from './provider/user-provider'
 export * from './ui/protected-route'
 export * from './ui/user-info'
 export * from './ui/logout-button'
