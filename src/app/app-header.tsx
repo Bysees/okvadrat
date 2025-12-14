@@ -1,15 +1,15 @@
 import { AppBar, Box, Button, Toolbar, Typography } from '@mui/material'
-import { type FC } from 'react'
+import { authStore, useUser } from 'entities/auth'
+import { observer } from 'mobx-react-lite'
 import { useNavigate } from 'react-router'
 import { ROUTE_PATHS } from 'shared/constants'
-import { useAuth } from './auth-provider'
 
-export const AppHeader: FC = () => {
-  const { user, isAuthenticated, logout } = useAuth()
+export const AppHeader = observer(() => {
+  const { user } = useUser()
   const navigate = useNavigate()
 
   const handleLogout = async () => {
-    await logout()
+    authStore.logout()
   }
 
   const handleLogoClick = () => {
@@ -26,17 +26,15 @@ export const AppHeader: FC = () => {
           onClick={handleLogoClick}>
           Guss
         </Typography>
-        {isAuthenticated && user && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <Typography variant='body1'>
-              {user.username} ({user.role})
-            </Typography>
-            <Button color='inherit' onClick={handleLogout}>
-              Выход
-            </Button>
-          </Box>
-        )}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Typography variant='body1'>
+            {user.username} ({user.role})
+          </Typography>
+          <Button color='inherit' onClick={handleLogout}>
+            Выход
+          </Button>
+        </Box>
       </Toolbar>
     </AppBar>
   )
-}
+})

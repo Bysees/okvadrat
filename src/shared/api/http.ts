@@ -17,7 +17,8 @@ http.interceptors.response.use(
 
     if (error.response.status === 401 && currentUrl !== loginUrl) {
       window.location.href = loginUrl
-      return Promise.reject(error)
     }
+
+    return Promise.reject(error)
   }
 )

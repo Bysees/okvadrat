@@ -1,42 +1,42 @@
-import { Suspense } from 'react'
+import { authStore, ProtectedRoute, UserProvider } from 'entities/auth'
+import { observer } from 'mobx-react-lite'
+import { Suspense, useEffect } from 'react'
 import { Route, Routes } from 'react-router'
 import { PageLoader } from 'shared/ui'
+import { AppHeader } from './app-header'
 import { AppLayout } from './app-layout'
-import { AuthProvider, ProtectedRoute, useAuth } from './auth-provider'
-import { ROUTE_CONFIG } from './route-config'
+import { ROUTE_CONFIG } from './routing/route-config'
 
-const AppRoutes = () => {
+const App = observer(() => {
+  useEffect(() => {
+    authStore.checkAuth()
+  }, [])
+
+  if (authStore.isCheckAuthLoading) {
+    return <PageLoader />
+  }
+
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
         {ROUTE_CONFIG.map(({ path, Component, isProtected }) => {
           const element = isProtected ? (
             <ProtectedRoute>
-              <Component />
+              <UserProvider>
+                <AppLayout header={<AppHeader />}>
+                  <Component />
+                </AppLayout>
+              </UserProvider>
             </ProtectedRoute>
           ) : (
             <Component />
           )
 
-          return <Route key={path} path={path} element={<AppLayout>{element}</AppLayout>} />
+          return <Route key={path} path={path} element={element} />
         })}
       </Routes>
     </Suspense>
   )
-}
-
-const AppContent = () => {
-  const { isLoading } = useAuth()
-
-  return isLoading ? <PageLoader /> : <AppRoutes />
-}
-
-const App = () => {
-  return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
-  )
-}
+})
 
 export default App

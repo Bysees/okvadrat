@@ -1,43 +1,23 @@
-import { useState } from 'react'
 import { Box, Button, TextField, Typography } from '@mui/material'
-import { type FC } from 'react'
-import axios from 'axios'
-import { useAuth } from '../app/auth-provider'
+import { authStore } from 'entities/auth'
+import { observer } from 'mobx-react-lite'
+import { useState } from 'react'
+import { Navigate, useNavigate } from 'react-router'
+import { ROUTE_PATHS } from 'shared/constants'
 
-type LoginPageProps = {}
-
-// TODO: Если пользователь уже авторизован, то перенаправляем на страницу rounds
-const LoginPage: FC<LoginPageProps> = () => {
-  const { login } = useAuth()
+const LoginPage = observer(() => {
+  const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError(null)
-    setIsLoading(true)
+    await authStore.login({ username, password })
+    navigate(ROUTE_PATHS.ROUNDS)
+  }
 
-    try {
-      await login({ username, password })
-    } catch (err: unknown) {
-      // TODO: Сделать нормальную обработку ошибок
-      if (axios.isAxiosError(err)) {
-        const errorMessage =
-          err.response?.data?.message ||
-          err.response?.data ||
-          err.message ||
-          'Произошла ошибка при входе'
-        setError(typeof errorMessage === 'string' ? errorMessage : 'Произошла ошибка при входе')
-      } else if (err && typeof err === 'object' && 'message' in err) {
-        setError(err.message as string)
-      } else {
-        setError('Произошла ошибка при входе')
-      }
-    } finally {
-      setIsLoading(false)
-    }
+  if (authStore.user) {
+    return <Navigate to={ROUTE_PATHS.ROUNDS} replace />
   }
 
   return (
@@ -69,7 +49,7 @@ const LoginPage: FC<LoginPageProps> = () => {
           onChange={(e) => setUsername(e.target.value)}
           required
           fullWidth
-          disabled={isLoading}
+          disabled={authStore.isLoginLoading}
         />
 
         <TextField
@@ -79,10 +59,15 @@ const LoginPage: FC<LoginPageProps> = () => {
           onChange={(e) => setPassword(e.target.value)}
           required
           fullWidth
-          disabled={isLoading}
+          disabled={authStore.isLoginLoading}
         />
 
-        <Button type='submit' variant='contained' fullWidth disabled={isLoading} sx={{ mt: 2 }}>
+        <Button
+          type='submit'
+          variant='contained'
+          fullWidth
+          disabled={authStore.isLoginLoading}
+          sx={{ mt: 2 }}>
           Войти
         </Button>
 
@@ -92,15 +77,15 @@ const LoginPage: FC<LoginPageProps> = () => {
             display: 'flex',
             alignItems: 'start'
           }}>
-          {error && (
+          {authStore.loginError && (
             <Typography color='error' variant='body2'>
-              йцуцйу йцуцй
+              {authStore.loginError}
             </Typography>
           )}
         </Box>
       </Box>
     </Box>
   )
-}
+})
 
 export default LoginPage

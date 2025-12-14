@@ -1,13 +1,13 @@
-import { Box, Typography } from '@mui/material'
+import { Box, CircularProgress, Typography } from '@mui/material'
 import { RoundActive, RoundCooldown, RoundFinished, roundStore } from 'entities/round'
 import { observer } from 'mobx-react-lite'
-import { type FC, useEffect } from 'react'
+import { useEffect } from 'react'
 import { useParams } from 'react-router'
 import { ROUND_STATUS } from 'shared/constants'
 import { formatTime } from 'shared/lib'
-import { GoosePicture, PageLoader } from 'shared/ui'
+import { GoosePicture } from 'shared/ui'
 
-const RoundPage: FC = observer(() => {
+const RoundPage = observer(() => {
   const { id = '' } = useParams<{ id: string }>()
 
   const {
@@ -35,14 +35,10 @@ const RoundPage: FC = observer(() => {
     }
   }, [id])
 
-  if (isDetailsLoading) {
-    return <PageLoader />
-  }
-
   if (detailsError) {
     return (
       <Box sx={{ p: 3 }}>
-        <Typography color='error'>Ошибка: {detailsError}</Typography>
+        <Typography color='error'>{detailsError}</Typography>
       </Box>
     )
   }
@@ -62,16 +58,22 @@ const RoundPage: FC = observer(() => {
         handleGooseClick={handleGooseClick}
       />
 
-      {roundStatus === ROUND_STATUS.COOLDOWN && (
-        <RoundCooldown timeRemaining={formatTime(timeRemaining)} />
-      )}
+      {isDetailsLoading ? (
+        <CircularProgress />
+      ) : (
+        <>
+          {roundStatus === ROUND_STATUS.COOLDOWN && (
+            <RoundCooldown timeRemaining={formatTime(timeRemaining)} />
+          )}
 
-      {roundStatus === ROUND_STATUS.ACTIVE && (
-        <RoundActive timeRemaining={formatTime(timeRemaining)} roundDetails={roundDetails} />
-      )}
+          {roundStatus === ROUND_STATUS.ACTIVE && (
+            <RoundActive timeRemaining={formatTime(timeRemaining)} roundDetails={roundDetails} />
+          )}
 
-      {roundStatus === ROUND_STATUS.FINISHED && (
-        <RoundFinished totalScore={totalScore} winner={winner} roundDetails={roundDetails} />
+          {roundStatus === ROUND_STATUS.FINISHED && (
+            <RoundFinished totalScore={totalScore} winner={winner} roundDetails={roundDetails} />
+          )}
+        </>
       )}
     </Box>
   )

@@ -1,15 +1,15 @@
 import { Box, Button, Tab, Tabs, Typography } from '@mui/material'
-import { RoundCardItem, ROUND_STATUS_INFO, roundsStore } from 'entities/round'
+import { useUser } from 'entities/auth'
+import { ROUND_STATUS_INFO, RoundCardItem, roundsStore } from 'entities/round'
 import { CreateRoundButton } from 'features/round'
 import { observer } from 'mobx-react-lite'
 import { type FC, useEffect } from 'react'
 import { ROUND_STATUS, USER_ROLE } from 'shared/constants'
 import type { RoundStatus } from 'shared/types'
 import { PageLoader, RoleGuard } from 'shared/ui'
-import { useAuth } from '../app/auth-provider'
 
 const RoundsPage: FC = observer(() => {
-  const { user } = useAuth()
+  const { user } = useUser()
   const {
     rounds,
     isLoading,
