@@ -1,20 +1,23 @@
 import axios from 'axios'
-import { API_BASE_URL } from '../constants/api-const'
-import { getAuthToken } from '../../app/auth-provider' // TODO: Переделать
+import { API_VERSION, ROUTE_PATHS } from '../constants'
 
 export const http = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: `/proxy/${API_VERSION}`,
   headers: {
     'Content-Type': 'application/json'
-  }
+  },
+  withCredentials: true
 })
 
-http.interceptors.request.use((config) => {
-  const token = getAuthToken()
+http.interceptors.response.use(
+  (config) => config,
+  (error) => {
+    const loginUrl = window.location.origin + ROUTE_PATHS.LOGIN
+    const currentUrl = window.location.href
 
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
+    if (error.response.status === 401 && currentUrl !== loginUrl) {
+      window.location.href = loginUrl
+      return Promise.reject(error)
+    }
   }
-
-  return config
-})
+)

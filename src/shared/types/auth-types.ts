@@ -12,9 +12,7 @@ export type LoginRequest = {
   password: string
 }
 
-export type LoginResponse = {
-  username: string
-  role: UserRole
+export type LoginResponse = User & {
   token: string
 }
 

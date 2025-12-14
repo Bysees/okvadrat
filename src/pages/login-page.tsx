@@ -19,7 +19,6 @@ const LoginPage: FC<LoginPageProps> = () => {
     setError(null)
     setIsLoading(true)
 
-    // TODO: Добавить checkMe на проверку актуальности токена
     try {
       await login({ username, password })
     } catch (err: unknown) {

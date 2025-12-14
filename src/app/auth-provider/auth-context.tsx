@@ -21,30 +21,16 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-const TOKEN_KEY = 'auth_token'
-
 export const AuthProvider: FC<PropsWithChildren> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const navigate = useNavigate()
 
-  const getToken = () => localStorage.getItem(TOKEN_KEY)
-  const setToken = (token: string) => localStorage.setItem(TOKEN_KEY, token)
-  const removeToken = () => localStorage.removeItem(TOKEN_KEY)
-
   useEffect(() => {
     const initAuth = async () => {
-      const token = getToken()
-      if (!token) {
-        setIsLoading(false)
-        return
-      }
-
       try {
         const userData = await checkAuth()
         setUser(userData)
-      } catch (error) {
-        removeToken()
       } finally {
         setIsLoading(false)
       }
@@ -55,7 +41,7 @@ export const AuthProvider: FC<PropsWithChildren> = ({ children }) => {
 
   const login = async (data: LoginRequest) => {
     const response = await loginApi(data)
-    setToken(response.token)
+    await checkAuth()
     setUser({ username: response.username, role: response.role })
     navigate(ROUTE_PATHS.ROUNDS)
   }
@@ -64,7 +50,6 @@ export const AuthProvider: FC<PropsWithChildren> = ({ children }) => {
     try {
       await logoutApi()
     } finally {
-      removeToken()
       setUser(null)
       navigate(ROUTE_PATHS.LOGIN)
     }
@@ -92,5 +77,3 @@ export const useAuth = () => {
   }
   return context
 }
-
-export const getAuthToken = () => localStorage.getItem(TOKEN_KEY)
